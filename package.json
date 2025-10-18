@@ -1,6 +1,6 @@
 {
   "name": "hyperkv",
-  "version": "1.6.0",
+  "version": "2.1.1",
   "description": "p2p key/value store over a [hyperlog][1] using a [multi-value register conflict strategy][2]",
   "main": "index.js",
   "bin": {
@@ -22,7 +22,7 @@
   "license": "BSD",
   "devDependencies": {
     "collect-stream": "^1.1.1",
-    "hyperlog": "^4.7.0",
+    "end-of-stream": "^1.1.0",
     "memdb": "^1.0.1",
     "tape": "^4.2.2",
     "toposort": "^0.2.12"
@@ -30,13 +30,16 @@
   "dependencies": {
     "defined": "^1.0.0",
     "has": "^1.0.1",
+    "hyperlog": "^4.7.0",
     "hyperlog-index": "^5.0.1",
     "inherits": "^2.0.1",
-    "level": "^1.4.0",
+    "level": "^5.0.1",
+    "level-live-stream": "^1.4.12",
     "minimist": "^1.2.0",
     "mkdirp": "^0.5.1",
     "mutexify": "^1.1.0",
     "once": "^1.3.3",
+    "pump": "^1.0.2",
     "read-only-stream": "^2.0.0",
     "readable-stream": "^2.0.5",
     "subleveldown": "^2.1.0",

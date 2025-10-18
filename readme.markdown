@@ -55,15 +55,17 @@ var kv = hyperkv({
 })
 
 var key = process.argv[2]
-kv.get(key, function (err, value) {
+kv.get(key, function (err, values) {
   if (err) console.error(err)
-  else console.log(value)
+  else console.log(values)
 })
 ```
 
 ```
 $ node example/get.js greeting
-{ eadb22a224313d5fb5b811e50915f16491e7714dd32b83503c1e1a1db2bd9e9b: 'beep boop' } 
+{
+  eadb22a224313d5fb5b811e50915f16491e7714dd32b83503c1e1a1db2bd9e9b: { value: 'beep boop' }
+}
 ```
 
 # api
@@ -85,14 +87,28 @@ Set `key` to a json `value`.
 If `opts.links` is set, refer to previously set keys. Otherwise, the key will
 refer to the current "head" key hashes.
 
+If `opts.fields` is set, merge the object properties of `opts.fields` into the
+raw document that is stored in the db alongside the `k` and `v` properties.
+
 `cb(err, node)` fires from the underlying `log.add()` call.
 
-## kv.get(key, cb)
+## kv.get(key, opts={}, cb)
 
-Get the list of current values for `key` as `cb(err, values)` where `values`
-maps hyperlog hashes to set values.
+Get the current values for `key` as `cb(err, values)` where `values` maps
+hyperlog hashes to set values.
+
+Each value is an object of one of two forms:
+
+- `{ value: ... }` - the value of the key
+- `{ deleted: true }` - tombstone indicating the key has been deleted
+
+It is possible to receive both types for the same key; it is left up to the api
+consumer to decide how the data is best interpreted.
 
 If there are no known values for `key`, `values` will be `{}`.
+
+If `opts.fields` is true, include the raw document as each value instead of
+individual values.
 
 ## kv.del(key, opts={}, cb)
 
@@ -106,6 +122,9 @@ that edits made in forks may cause deleted keys to "reappear". This is by
 design.
 
 `cb(err, node)` fires from the underlying `log.add()` call.
+
+If `opts.fields` is set, merge the object properties of `opts.fields` into the
+raw document that is stored in the db alongside the `d` property.
 
 ## kv.batch(rows, opts={}, cb)
 
@@ -135,6 +154,10 @@ Optionally:
 
 * `opts.values` - set to `false` to turn off setting `row.values`, which
 requires an extra lookup in the implementation
+* `opts.fields` - when true, include the full document instead of the value
+* `opts.live` - when true, keep the stream open and add additional matching
+results as they are written to the db
+* `opts.limit` - close after this many documents if specified
 
 ## var stream = kv.createHistoryStream(key, opts={})
 

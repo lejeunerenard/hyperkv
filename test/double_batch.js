@@ -5,7 +5,6 @@ var hyperlog = require('hyperlog')
 
 test('batch', function (t) {
   t.plan(5)
-  var db = memdb()
   var kv = hyperkv({
     log: hyperlog(memdb(), { valueEncoding: 'json' }),
     db: memdb()
@@ -30,7 +29,7 @@ test('batch', function (t) {
     kv.get('A', function (err, values) {
       t.error(err)
       var expected = {}
-      expected[nodes[0].key] = 444
+      expected[nodes[0].key] = { value: 444 }
       t.deepEqual(values, expected, 'last value for A')
     })
   }
